@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker 常用命令速查：从容器到镜像 — wuxin</title>
+  <meta name="description" content="镜像、容器、数据卷、网络与 docker-compose 的常用命令整理。">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html" aria-label="wuxin 首页">wuxin<span>.</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="../index.html#posts" class="active">文章</a>
+        <a href="../index.html#about">关于</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="icon-link" href="https://github.com/wuxin466" target="_blank" rel="noopener noreferrer" aria-label="GitHub 主页">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.04-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49.99.11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.63-5.48 5.93.43.37.81 1.1.81 2.22 0 1.6-.01 2.89-.01 3.28 0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5Z"/></svg>
+        </a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深浅色主题" title="切换主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="article-header">
+      <div class="container article-wrap">
+        <a class="back-link" href="../index.html#posts">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          返回文章列表
+        </a>
+        <h1>Docker 常用命令速查：从容器到镜像</h1>
+        <p class="article-subtitle">不用死记硬背，按场景把命令分组就好。</p>
+        <div class="article-info">
+          <span class="author">wuxin</span>
+          <span class="sep">·</span>
+          <time datetime="2026-12-01">2026.12.01</time>
+          <span class="sep">·</span>
+          <span>6 分钟阅读</span>
+          <span class="article-tags"><span class="tag">Docker</span><span class="tag">运维</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <article class="container article-wrap article-content">
+        <p>Docker 命令看着多，其实按"镜像、容器、卷、网络"四类拆开，常用的就那么十几条。这篇按场景记一下，查的时候直接翻。</p>
+
+        <h2 id="image">镜像相关</h2>
+        <pre><code>docker pull nginx:latest          # 拉取镜像
+docker images                     # 列出本地镜像
+docker rmi &lt;image-id&gt;             # 删除镜像
+docker build -t myapp:1.0 .       # 用 Dockerfile 构建
+docker tag myapp:1.0 myapp:latest # 打标签</code></pre>
+        <p>镜像名后面的 tag 别偷懒写成 <code>latest</code>，生产环境固定版本号能省掉很多"昨天还好好的"问题。</p>
+
+        <h2 id="container">容器相关</h2>
+        <pre><code>docker run -d --name web -p 8080:80 nginx
+docker ps                    # 只看运行中的
+docker ps -a                 # 包括已退出的
+docker logs -f web           # 跟随日志
+docker exec -it web sh       # 进入容器
+docker stop web && docker start web
+docker rm web                # 删除已停止的容器</code></pre>
+        <p><code>-d</code> 后台运行，<code>-p 宿主端口:容器端口</code> 做端口映射，<code>-it</code> 给你一个可交互的终端。这三个参数组合起来覆盖了大部分本地调试场景。</p>
+        <blockquote><p>容器是一次性的。里面产生的数据不要留在容器内，挂数据卷出来，删了重建也不会丢。</p></blockquote>
+
+        <h2 id="volume">数据卷</h2>
+        <pre><code>docker volume create appdata
+
+docker run -d --name db \
+  -v appdata:/var/lib/mysql \
+  -e MYSQL_ROOT_PASSWORD=secret \
+  mysql:8.0</code></pre>
+        <p><code>-v 卷名:容器内路径</code> 是具名卷，适合数据库这类需要持久化的目录。本地开发想直接改代码看效果，可以用绑定挂载：<code>-v $(pwd):/app</code>。</p>
+
+        <h2 id="network">网络</h2>
+        <pre><code>docker network create mynet
+
+docker run -d --name api --network mynet myapi
+docker run -d --name web --network mynet -p 80:80 myweb</code></pre>
+        <p>同一个自定义网络里的容器可以用<strong>容器名互相访问</strong>，不用记 IP。这是多容器项目最省心的做法。</p>
+
+        <h2 id="compose">docker-compose</h2>
+        <pre><code>services:
+  web:
+    image: nginx
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+  api:
+    build: .
+    environment:
+      - NODE_ENV=production</code></pre>
+        <pre><code>docker compose up -d      # 后台启动全部服务
+docker compose logs -f    # 看所有服务日志
+docker compose down       # 停止并清理容器和网络</code></pre>
+        <p>服务一多就别手写 <code>docker run</code> 了，compose 文件既能跑在本地，也能直接给队友复现环境。</p>
+
+        <h2 id="cleanup">清理与排查</h2>
+        <ul>
+          <li><code>docker system df</code>：看磁盘被谁占了。</li>
+          <li><code>docker system prune -a</code>：清理没在用的镜像、容器和网络（会删东西，先确认）。</li>
+          <li><code>docker inspect &lt;container&gt;</code>：查看容器完整配置和状态。</li>
+          <li><code>docker stats</code>：实时看 CPU、内存占用。</li>
+        </ul>
+
+        <h2 id="summary">小结</h2>
+        <p>我的习惯是：本地开发用 compose 一把起，命令行只用来查日志、进容器和清理。把常用命令记成自己的 cheat sheet，用的时候不用再翻文档，效率差别很大。</p>
+
+        <nav class="article-nav" aria-label="文章导航">
+          <a href="vscode-setup.html"><span class="nav-label">上一篇</span><span class="nav-title">VS Code 效率配置：扩展、设置与快捷键</span></a>
+          <a class="next" href="valorant-network.html"><span class="nav-label">下一篇</span><span class="nav-title">给瓦罗兰特玩家的网络优化笔记</span></a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> wuxin. 保持好奇，持续记录。</span>
+      <a href="https://github.com/wuxin466" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

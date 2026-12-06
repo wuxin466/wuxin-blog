@@ -4,8 +4,8 @@
 
 ## 内容
 
-- 首页：个人简介、文章列表、关于我
-- 3 篇技术示例文章：GitHub Actions、CSS Grid、Git 工作流
+- 首页：个人简介、文章列表、近期动态、常用技术栈、关于我
+- 6 篇技术文章：VS Code 配置、Docker 速查、瓦罗兰特网络优化、GitHub Actions、CSS Grid、Git 工作流
 - 深浅色主题切换（记忆偏好）、阅读进度条、代码块一键复制
 - 完全响应式，适配手机与桌面
 
@@ -24,6 +24,9 @@ python3 -m http.server 8000
 wuxin-blog/
 ├── index.html              首页
 ├── posts/
+│   ├── vscode-setup.html
+│   ├── docker-cheatsheet.html
+│   ├── valorant-network.html
 │   ├── github-actions.html
 │   ├── css-grid.html
 │   └── git-workflow.html

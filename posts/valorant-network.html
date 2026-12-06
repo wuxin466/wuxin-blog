@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>给瓦罗兰特玩家的网络优化笔记 — wuxin</title>
+  <meta name="description" content="从延迟、丢包到 DNS 和游戏内设置，一份偏技术的网络优化笔记。">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html" aria-label="wuxin 首页">wuxin<span>.</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="../index.html#posts" class="active">文章</a>
+        <a href="../index.html#about">关于</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="icon-link" href="https://github.com/wuxin466" target="_blank" rel="noopener noreferrer" aria-label="GitHub 主页">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.04-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49.99.11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.63-5.48 5.93.43.37.81 1.1.81 2.22 0 1.6-.01 2.89-.01 3.28 0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5Z"/></svg>
+        </a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深浅色主题" title="切换主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="article-header">
+      <div class="container article-wrap">
+        <a class="back-link" href="../index.html#posts">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          返回文章列表
+        </a>
+        <h1>给瓦罗兰特玩家的网络优化笔记</h1>
+        <p class="article-subtitle">既想打得准，也想搞明白背后的网络是怎么回事。</p>
+        <div class="article-info">
+          <span class="author">wuxin</span>
+          <span class="sep">·</span>
+          <time datetime="2026-11-30">2026.11.30</time>
+          <span class="sep">·</span>
+          <span>5 分钟阅读</span>
+          <span class="article-tags"><span class="tag">网络</span><span class="tag">杂谈</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <article class="container article-wrap article-content">
+        <p>作为开发者同时也是瓦罗兰特玩家，我对"明明宽带很快但游戏里还是卡"这件事特别敏感。这篇把排查思路记下来，偏技术一点，但都是实操能用上的。</p>
+
+        <h2 id="measure">先分清延迟和丢包</h2>
+        <p>很多人只盯着延迟（ping），其实<strong>丢包和抖动</strong>对手感的影响更大。游戏内按 <code>Tab</code> 看不到的细节，可以用命令行查：</p>
+        <pre><code>ping -n 50 &lt;server-ip&gt;        # Windows 连续 ping 50 次
+tracert &lt;server-ip&gt;            # 看路由经过哪些节点
+pathping &lt;server-ip&gt;           # 综合延迟与丢包</code></pre>
+        <p>如果 ping 值稳定但在某一跳之后突然升高，问题多半出在运营商线路；如果同一段网络里丢包率忽高忽低，先怀疑本地 Wi-Fi 或后台占用。</p>
+
+        <h2 id="wifi">能插网线就插网线</h2>
+        <p>这条最朴素也最有效。Wi-Fi 的抖动是天然的，尤其在 2.4GHz 频段、邻居路由器密集的环境里。实在没法走线，至少做到：</p>
+        <ul>
+          <li>用 5GHz 频段，信道选 36/40/44/48 这类相对干净的。</li>
+          <li>路由器和电脑之间别隔承重墙。</li>
+          <li>关闭蓝牙或 USB 3.0 设备对 2.4GHz 的干扰。</li>
+        </ul>
+
+        <h2 id="bandwidth">带宽不是越宽越好</h2>
+        <p>瓦罗兰特本身占用的带宽很小，几十 Mbps 都绰绰有余。真正要管的是<strong>谁在抢你的上传</strong>：网盘同步、系统更新、云备份这些后台任务会把上传队列塞满，表现就是游戏里延迟突然飙升。</p>
+        <pre><code># Windows 资源管理器里看实时占用
+Ctrl + Shift + Esc → 性能 → 打开资源监视器 → 网络</code></pre>
+        <p>路由器上给游戏设备开 QoS 或游戏加速优先级，效果通常立竿见影。</p>
+
+        <h2 id="dns">DNS 与服务器选择</h2>
+        <p>DNS 只影响域名解析速度，不直接降低游戏延迟，但换一个响应快的公共 DNS 能减少首次连接时的等待：</p>
+        <pre><code>223.5.5.5     # 阿里公共 DNS
+119.29.29.29  # 腾讯公共 DNS</code></pre>
+        <p>服务器尽量选<strong>同运营商、同地域</strong>的节点。跨运营商绕路是延迟高的常见原因，这时候换服务器比折腾本机设置有用得多。</p>
+
+        <h2 id="ingame">游戏内设置</h2>
+        <ul>
+          <li>打开设置里的网络统计面板（Net Graph），实时监控 ping、丢包和抖动。</li>
+          <li>分辨率和帧率尽量稳定，帧生成时间波动也会被感知成"卡"。</li>
+          <li>全屏优化、垂直同步、后台录制这些功能按需关闭。</li>
+        </ul>
+
+        <h2 id="summary">小结</h2>
+        <p>排查顺序我一般是：<strong>先看丢包和抖动 → 再查本地占用 → 最后考虑线路和服务器</strong>。大部分"感觉卡"的问题，其实都出在本地网络和后台程序上，跟宽带套餐大小关系不大。</p>
+        <p>工具用对了，既打得舒服，也顺带复习了一遍网络基础知识，算是开发者的另类学习效果。</p>
+
+        <nav class="article-nav" aria-label="文章导航">
+          <a href="docker-cheatsheet.html"><span class="nav-label">上一篇</span><span class="nav-title">Docker 常用命令速查：从容器到镜像</span></a>
+          <a class="next" href="github-actions.html"><span class="nav-label">下一篇</span><span class="nav-title">用 GitHub Actions 自动部署静态博客</span></a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> wuxin. 保持好奇，持续记录。</span>
+      <a href="https://github.com/wuxin466" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>
