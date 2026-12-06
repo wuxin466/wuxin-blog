@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用 GitHub Actions 自动部署静态博客 — wuxin</title>
+  <meta name="description" content="从零配置一个最简单的 GitHub Actions workflow，让每次 push 自动完成构建和部署。">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html" aria-label="wuxin 首页">wuxin<span>.</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="../index.html#posts" class="active">文章</a>
+        <a href="../index.html#about">关于</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="icon-link" href="https://github.com/wuxin466" target="_blank" rel="noopener noreferrer" aria-label="GitHub 主页">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.04-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49.99.11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.63-5.48 5.93.43.37.81 1.1.81 2.22 0 1.6-.01 2.89-.01 3.28 0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5Z"/></svg>
+        </a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深浅色主题" title="切换主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="article-header">
+      <div class="container article-wrap">
+        <a class="back-link" href="../index.html#posts">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          返回文章列表
+        </a>
+        <h1>用 GitHub Actions 自动部署静态博客</h1>
+        <p class="article-subtitle">写完文章 push 一下就自动上线，把重复劳动交给机器。</p>
+        <div class="article-info">
+          <span class="author">wuxin</span>
+          <span class="sep">·</span>
+          <time datetime="2026-11-28">2026.11.28</time>
+          <span class="sep">·</span>
+          <span>6 分钟阅读</span>
+          <span class="article-tags"><span class="tag">工具链</span><span class="tag">CI/CD</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <article class="container article-wrap article-content">
+        <p>静态博客的好处是部署简单，但"简单"不等于"零操作"。每次改完文章，手动构建、上传、刷新 CDN，重复几次就会烦。GitHub Actions 能把这些步骤串成一条流水线：<strong>只要 push 到 main 分支，剩下的自动完成</strong>。</p>
+
+        <h2 id="workflow">第一个 workflow</h2>
+        <p>在仓库根目录新建 <code>.github/workflows/deploy.yml</code>。一个最小可用的配置大概长这样：</p>
+        <pre><code>name: Deploy Blog
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Deploy
+        run: echo "在这里上传 dist 目录"</code></pre>
+        <p>提交并 push 之后，打开仓库的 <strong>Actions</strong> 标签页就能看到运行记录。第一次跑通常会失败——别慌，点进去看日志，绝大多数问题都是路径或依赖版本号写错了。</p>
+
+        <h2 id="config">几个关键配置</h2>
+        <h3>触发条件</h3>
+        <p><code>on.push.branches</code> 限定只有 main 分支的 push 才触发。如果你想让 PR 也跑一次检查（但不部署），可以加一段：</p>
+        <pre><code>on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]</code></pre>
+
+        <h3>缓存依赖</h3>
+        <p><code>setup-node</code> 带上 <code>cache: npm</code> 之后，第二次运行会复用上次的 npm 缓存，构建时间能从一分钟压到十几秒。小项目感知不强，文章多了以后差别很明显。</p>
+
+        <h3>密钥管理</h3>
+        <p>部署令牌不要直接写在 yml 里。放到仓库的 <strong>Settings → Secrets and variables → Actions</strong>，然后在 workflow 中通过环境变量引用：</p>
+        <pre><code>- name: Deploy
+  env:
+    DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+  run: ./deploy.sh</code></pre>
+
+        <blockquote><p>记住一条原则：任何出现在 git 仓库里的明文密钥，都应该当成已经泄露来处理。</p></blockquote>
+
+        <h2 id="issues">常见问题</h2>
+        <ul>
+          <li><strong>权限被拒绝</strong>：检查 Settings → Actions → General 里的 Workflow permissions，需要写权限时改成 "Read and write"。</li>
+          <li><strong>构建在本地正常、CI 里失败</strong>：多半是 Node 版本不一致，把 <code>node-version</code> 固定成和本地一样。</li>
+          <li><strong>工作流一直不触发</strong>：确认 yml 文件在默认分支上，并且缩进没问题（YAML 对缩进很敏感）。</li>
+          <li><strong>部署成功但页面没更新</strong>：大概率是 CDN 缓存，去控制台手动刷新一次。</li>
+        </ul>
+
+        <h2 id="summary">小结</h2>
+        <p>自动部署的价值不只是省几次点击，更重要的是<strong>降低了发布的心理成本</strong>。改一个错别字也愿意立刻 push，博客才会真的持续更新。</p>
+        <p>第一步先把最简单的一条流水线跑通，再慢慢加测试、加预览环境。不要一上来就写一大坨 job，那样出问题的时候很难定位。</p>
+
+        <nav class="article-nav" aria-label="文章导航">
+          <a class="empty" aria-disabled="true"><span class="nav-label">上一篇</span><span class="nav-title">已经是第一篇了</span></a>
+          <a class="next" href="css-grid.html"><span class="nav-label">下一篇</span><span class="nav-title">CSS Grid 布局速查：常用模式整理</span></a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> wuxin. 保持好奇，持续记录。</span>
+      <a href="https://github.com/wuxin466" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>
