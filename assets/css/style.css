@@ -451,6 +451,7 @@ h2 {
   font-size: 12px;
   color: var(--muted);
 }
+.footer-links { display: flex; align-items: center; gap: 18px; }
 .footer-inner a:hover { color: var(--accent); }
 
 /* ============================================================

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>wuxin — 技术笔记</title>
+    <link>https://wuxinapp.site/</link>
+    <description>wuxin 的个人技术博客。开发者，喜欢瓦罗兰特，记录学习过程中的技术笔记与思考。</description>
+    <language>zh-CN</language>
+    <copyright>© 2026 wuxin</copyright>
+    <managingEditor>wuxin466@users.noreply.github.com (wuxin)</managingEditor>
+    <webMaster>wuxin466@users.noreply.github.com (wuxin)</webMaster>
+    <lastBuildDate>Sat, 12 Dec 2026 11:21:00 +0800</lastBuildDate>
+    <atom:link href="https://wuxinapp.site/rss.xml" rel="self" type="application/rss+xml"/>
+
+    <item>
+      <title>VS Code 效率配置：扩展、设置与快捷键</title>
+      <link>https://wuxinapp.site/posts/vscode-setup.html</link>
+      <guid isPermaLink="true">https://wuxinapp.site/posts/vscode-setup.html</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 +0800</pubDate>
+      <description><![CDATA[编辑器用了很多年，真正留下来的配置其实不多。扩展、settings 和自定义片段，只记有用的部分。]]></description>
+      <category>工具链</category>
+      <category>编辑器</category>
+    </item>
+
+    <item>
+      <title>Docker 常用命令速查：从容器到镜像</title>
+      <link>https://wuxinapp.site/posts/docker-cheatsheet.html</link>
+      <guid isPermaLink="true">https://wuxinapp.site/posts/docker-cheatsheet.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0800</pubDate>
+      <description><![CDATA[镜像、容器、数据卷、网络和 compose，按场景把常用命令分组，查的时候直接翻。]]></description>
+      <category>Docker</category>
+      <category>运维</category>
+    </item>
+
+    <item>
+      <title>给瓦罗兰特玩家的网络优化笔记</title>
+      <link>https://wuxinapp.site/posts/valorant-network.html</link>
+      <guid isPermaLink="true">https://wuxinapp.site/posts/valorant-network.html</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 +0800</pubDate>
+      <description><![CDATA[延迟、丢包、抖动到底看哪个？从本地网络到服务器选择，一份偏技术的排查笔记。]]></description>
+      <category>网络</category>
+      <category>杂谈</category>
+    </item>
+
+    <item>
+      <title>用 GitHub Actions 自动部署静态博客</title>
+      <link>https://wuxinapp.site/posts/github-actions.html</link>
+      <guid isPermaLink="true">https://wuxinapp.site/posts/github-actions.html</guid>
+      <pubDate>Sat, 28 Nov 2026 00:00:00 +0800</pubDate>
+      <description><![CDATA[从零配置一个最简单的 workflow，让每次 push 自动完成构建和部署，不用再手动上传文件。]]></description>
+      <category>工具链</category>
+      <category>CI/CD</category>
+    </item>
+
+    <item>
+      <title>CSS Grid 布局速查：常用模式整理</title>
+      <link>https://wuxinapp.site/posts/css-grid.html</link>
+      <guid isPermaLink="true">https://wuxinapp.site/posts/css-grid.html</guid>
+      <pubDate>Sun, 15 Nov 2026 00:00:00 +0800</pubDate>
+      <description><![CDATA[自适应卡片、圣杯布局、等高列，把平时最常查的 Grid 模式集中记在一页，用的时候直接翻。]]></description>
+      <category>CSS</category>
+      <category>前端</category>
+    </item>
+
+    <item>
+      <title>Git 常用命令与我的工作流</title>
+      <link>https://wuxinapp.site/posts/git-workflow.html</link>
+      <guid isPermaLink="true">https://wuxinapp.site/posts/git-workflow.html</guid>
+      <pubDate>Fri, 30 Oct 2026 00:00:00 +0800</pubDate>
+      <description><![CDATA[rebase、stash、cherry-pick 分别在什么场景下用，以及日常开发中我自己的分支管理习惯。]]></description>
+      <category>Git</category>
+      <category>效率</category>
+    </item>
+  </channel>
+</rss>
